@@ -1,0 +1,16 @@
+[project]
+name = "serverless-data-pipeline"
+version = "1.0.0"
+description = "Event-driven order data pipeline on AWS Lambda, S3, DynamoDB and API Gateway"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "tests"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

@@ -1,0 +1,35 @@
+name: Deploy
+
+# Manual deploy to AWS. Uses GitHub OIDC, so no long-lived AWS keys are stored.
+# Setup: create an IAM role that trusts token.actions.githubusercontent.com for this repo,
+# then add its ARN as the repository secret AWS_DEPLOY_ROLE_ARN.
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Target environment
+        type: choice
+        options: [dev, staging, prod]
+        default: dev
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    defaults:
+      run:
+        working-directory: infra
+    steps:
+      - uses: actions/checkout@v5
+      - uses: aws-actions/configure-aws-credentials@v5
+        with:
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: us-east-1
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform init
+      - run: terraform plan -var="environment=${{ inputs.environment }}" -out=tfplan
+      - run: terraform apply -auto-approve tfplan
